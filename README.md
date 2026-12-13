@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/No%20Build-Vanilla%20JS-1a0f2e?style=flat-square" alt="No build">
 </p>
 
-> EYEM turns eye blinks into Morse and text instantly in your browser, private and serverless. Auto-calibrates, supports 54 symbols, live two-way translation, Morse beep, voice-to-Morse, quick copy, collapsible table and C/M/F/R shortcuts with a dark purple accessible UI for inclusive assistive needs.
+> EYEM turns eye blinks into Morse and text instantly in your browser, private and serverless. Auto-calibrates, supports 54 symbols, live two-way translation, Morse beep, voice-to-Morse, quick copy, a flat translation table and C/M/F/R shortcuts — in a quiet, flat dark UI with one accent colour and no glow, built for inclusive assistive needs.
 
 ---
 
@@ -38,7 +38,10 @@
 ### 📸 Preview
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/tk-2f/EYEM/main/assets/screenshot-ui.png" width="850" alt="EYEM UI"></p>
+  <img src="assets/screenshot-ui.png" width="850" alt="EYEM UI — camera panel, Morse box and translation box on the new flat dark layout">
+</p>
+
+<p align="center"><sub>Current build — flat dark layout, one accent colour, silent buttons. Camera start and calibration need a camera plus <code>https://</code> or <code>localhost</code>.</sub></p>
 
 ---
 
@@ -47,12 +50,14 @@
 - **Real-time blink → Morse → Text** — adaptive auto-calibration (~2.8s, 45 EAR samples), 5-frame smoothing, hysteresis thresholds
 - **Bidirectional** — type Morse to get English, type English to get Morse instantly
 - **54 symbols** — A–Z, 0–9 and punctuation ` . , ? ' ! / ( ) & : ; = + - _ " $ @`
-- **Single-line translation table** — Letters / Numbers / Punctuation, each collapsible (`▼`), every cell in one line like `A .-`
+- **Single-line translation table** — Letters / Numbers / Punctuation in one flat grid, always open (no collapse arrows), every cell in one line like `A .-`
 - **Voice → Morse** — mic button inside Translation box + `M` shortcut (Web Speech API)
 - **Morse audio** — dot 80ms / dash 240ms at 700Hz, mute toggle inside Morse box (persists via `localStorage`, respects `prefers-reduced-motion`)
-- **Copy & Sound inside boxes** — Copy bottom-left, Voice/Sound bottom-right, with light click pop (900→600Hz)
-- **Notifications** — toasts + Quick Start slide from the right (`top:58px`), 5s delay, auto-hide 20s, × on hover
-- **Dark purple accessible UI** — `var(--muted) #a99ac0`, custom 8–10px scrollbar, eye-indicator (top-right), vertical calibration bar (`#9f67ff → #5b21b6`)
+- **Copy & Sound inside boxes** — Copy bottom-left, Voice/Sound bottom-right; buttons are silent, the Morse beep is the only sound
+- **Notifications** — toasts and the Quick Start card sit in the empty bottom-right corner, so they never cover the boxes; 5s delay, auto-hide 20s, × on hover
+- **Flat dark UI, one accent** — thin 1px borders, 10/8/6px radii, sentence-case labels, zero gradients, zero glow, zero backdrop blur; accent `#7c3aed` only on the camera action, focus rings and eye state
+- **Compact layout** — 60px top bar instead of a hero block; the camera panel matches the translator panel height, and the action row lines up with the Reset / table buttons
+- **Accessible contrast** — body text `#eceaf3` (15.7:1), muted `#9a92ad` (6.3:1), placeholders 5.0:1
 - **Keyboard shortcuts** — `C` Camera, `M` Mic, `F` delete last symbol, `R` reset (all ignored while typing)
 - **100% client-side** — MediaPipe runs in-browser, no backend, no data upload
 
@@ -88,12 +93,12 @@ Example: `.... . .-.. .-.. --- / ..-. .-. .. . -. -..` → `HELLO FRIEND`
 
 ### 🛠️ Tech
 
-- **Frontend** — Vanilla HTML/CSS/JS, no build step, versioned cache-bust (`?v=52`)
+- **Frontend** — Vanilla HTML/CSS/JS, no build step, versioned cache-bust (`?v=55`)
 - **Vision** — `@mediapipe/tasks-vision@0.10.14` + WASM (`face_landmarker.task` from `storage.googleapis.com`)
-- **Audio** — Web Audio API (click + Morse beep), Web Speech API (`webkitSpeechRecognition` fallback)
+- **Audio** — Web Audio API for the Morse beep only (no UI click sounds), Web Speech API with `en-US` recognition so Latin Morse always encodes
 - **Perf & A11y** — 5-frame EAR average, GPU→CPU fallback, `aria-live="polite"` Morse feed, focus trap + Esc in About modal, `prefers-reduced-motion` guard
 
-**Run locally (camera/mic need secure context):**
+**Run locally (camera/mic need a secure context):**
 ```bash
 # Python
 python -m http.server 8000

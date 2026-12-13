@@ -15,3 +15,11 @@ Thumbs.db
 .env.local
 # local test
 test-eyem.js
+# local backups
+*-BACKUP.css
+*-BACKUP.js
+*-BACKUP.html
+index-old.html
+css/style-BACKUP.css
+# git worktrees
+EYEM.worktrees/
