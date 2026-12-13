@@ -27,29 +27,13 @@
   let glowTimer = 0;
   let toastTimer = 0;
 
-  // light button click sound (Web Audio, no files)
+  // morse beep only — no click sound on buttons
   let audioCtx = null;
   let morseMuted = localStorage.getItem("eyem_morse_muted") === "1";
   function ensureAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
     return audioCtx;
-  }
-  function clickSound() {
-    try {
-      const ctx = ensureAudio();
-      const t0 = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(900, t0);
-      osc.frequency.exponentialRampToValueAtTime(600, t0 + 0.06);
-      gain.gain.setValueAtTime(0.14, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + 0.09);
-    } catch (_e) {}
   }
   function morseBeep(sym) {
     if (morseMuted) return;
@@ -70,12 +54,6 @@
       osc.stop(t0 + dur + 0.02);
     } catch (_e) {}
   }
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    if (btn.disabled) return;
-    clickSound();
-  }, true);
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -98,8 +76,8 @@
 
   function writeBoth(morse, text) {
     syncing = true;
-    morseBox.value = morse;
-    textBox.value = text;
+    if (morseBox.value !== morse) morseBox.value = morse;
+    if (textBox.value !== text) textBox.value = text;
     syncing = false;
   }
 
@@ -210,7 +188,17 @@
       return;
     }
     if (syncing) return;
-    setMorse(normalizeMorse(morseBox.value));
+    const raw = morseBox.value;
+    const caret = morseBox.selectionStart;
+    const normalized = normalizeMorse(raw);
+    // caret position counted in the normalized prefix, so stripping an invalid
+    // character (or collapsing runs of spaces) never jumps the cursor to the end
+    const caretAfter = normalizeMorse(raw.slice(0, caret)).length;
+    setMorse(normalized);
+    if (normalized !== raw) {
+      morseBox.focus();
+      morseBox.setSelectionRange(caretAfter, caretAfter);
+    }
   });
 
   textBox.addEventListener("input", () => {
@@ -369,7 +357,7 @@
   tableBtn.addEventListener("click", () => {
     const willShow = tableWrap.hidden;
     tableWrap.hidden = !willShow;
-    tableBtn.textContent = willShow ? "Hide Translation Table" : "Show Translation Table";
+    tableBtn.textContent = willShow ? "Hide translation table" : "Translation table";
     tableBtn.setAttribute("aria-expanded", String(willShow));
     if (willShow) tableWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
@@ -409,7 +397,9 @@
     if (!SR) return null;
     if (recognition) return recognition;
     recognition = new SR();
-    recognition.lang = navigator.language || "en-US";
+    // Morse only covers Latin letters, so speech recognition must stay English —
+    // navigator.language (e.g. ar-SA) returned Arabic text that encodes to nothing
+    recognition.lang = "en-US";
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     recognition.continuous = false;
@@ -475,7 +465,6 @@
     document.body.style.overflow = "";
     if (lastFocus) lastFocus.focus();
   });
-  const origShowModal = aboutBtn.onclick;
   aboutBtn.addEventListener("click", () => {
     lastFocus = document.activeElement;
     document.body.style.overflow = "hidden";
@@ -537,36 +526,20 @@
         const col = document.createElement("div");
         col.className = "table-col table-col-punct";
         col.setAttribute("data-col", "");
-        const btn = document.createElement("button");
-        btn.className = "table-toggle";
-        btn.setAttribute("aria-expanded", "true");
-        btn.setAttribute("aria-controls", "morseGridPunct");
-        btn.innerHTML = '<span>Punctuation</span><svg class="toggle-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const label = document.createElement("div");
+        label.className = "table-label";
+        label.textContent = "Punctuation";
         const grid = document.createElement("div");
         grid.className = "morse-grid";
         grid.id = "morseGridPunct";
         grid.append(punct);
-        col.append(btn, grid);
+        col.append(label, grid);
         tableColumns.append(col);
       }
     }
   }
 
-  function initToggles() {
-    document.querySelectorAll(".table-toggle").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const expanded = btn.getAttribute("aria-expanded") === "true";
-        btn.setAttribute("aria-expanded", String(!expanded));
-      });
-    });
-  }
-
   buildTable();
-  initToggles();
-  // re-init after dynamic punct added (delegated already, but ensure)
-  document.querySelectorAll(".table-toggle").forEach((btn) => {
-    if (!btn._bound) { btn._bound = true; }
-  });
   // Quick Start banner — shows 30s, hover shows X to close
   (function () {
     const qs = document.getElementById("quickStart");
