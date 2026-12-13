@@ -1,101 +1,120 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="EYEM translates eye blinks into Morse code and text, in real time, fully in your browser.">
-  <title>EYEM — Eye-Blink Morse Translator</title>
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-  <link rel="stylesheet" href="css/style.css?v=53">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="EYEM translates eye blinks into Morse code and text, in real time, fully in your browser.">
+<title>EYEM — Eye-Blink Morse Translator</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css?v=55">
 </head>
 <body>
-  <header class="site-header">
-    <div class="brand">
-      <img src="assets/logo.svg" alt="" class="logo-mark" width="86" height="53">
-      <h1 class="logo">EYEM</h1>
+
+<header class="bar">
+  <a class="brand" href="./" aria-label="EYEM home">
+    <img src="assets/logo.svg" alt="">
+    <span class="wordmark">EYEM</span>
+  </a>
+  <span class="bar-sep" aria-hidden="true"></span>
+  <span class="bar-tag">Eye-blink morse translator</span>
+  <span class="bar-spacer"></span>
+  <button class="btn btn-sm" id="aboutBtn">About</button>
+</header>
+
+<main class="app">
+  <section class="cam-col" aria-label="Camera">
+    <div class="col-head">
+      <h2>Camera</h2>
     </div>
-    <p class="tagline">Eye-Blink Morse Translator</p>
-  </header>
 
-  <main class="layout">
-    <section class="stage" aria-label="Camera and reference">
-      <div class="box camera-box" id="cameraBox">
-        <video id="video" autoplay playsinline muted></video>
-        <canvas id="overlay"></canvas>
-        <div class="cam-placeholder" id="camPlaceholder">Camera is off</div>
-        <span class="status-pill" id="statusPill">Off</span>
-        <div class="eye-indicator" id="eyeIndicator" aria-hidden="true" title="Eye status">
-          <svg class="eye-icn eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3.5"/></svg>
-          <svg class="eye-icn eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6A3.5 3.5 0 0 0 12 15.5a3.5 3.5 0 0 0 1.4-.3"/><path d="M9.9 5.2A11.9 11.9 0 0 1 12 5c7 0 11 7 11 7a17.3 17.3 0 0 1-3.6 4.7"/><path d="M14.8 14.8A11.9 11.9 0 0 1 12 17c-7 0-11-7-11-7a17.3 17.3 0 0 1 5.1-5.7"/></svg>
-        </div>
-        <div class="calib-side" id="calibBar" hidden>
-          <div class="calib-side-fill" id="calibFill"></div>
-        </div>
-        <span class="calib-label" id="calibText" hidden>Calibrating — keep eyes open</span>
+    <div class="viewport" id="cameraBox">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div class="cam-placeholder" id="camPlaceholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3.5"/></svg>
+        <span>Camera is off</span>
       </div>
-
-      <button class="btn btn-primary" id="camToggle">Start Camera</button>
-    </section>
-
-    <section class="io" aria-label="Translator">
-      <div class="field">
-        <label for="morseBox">Type Morse</label>
-        <div class="textarea-wrap">
-          <textarea id="morseBox" rows="3" spellcheck="false" autocomplete="off"
-            autocapitalize="off" placeholder="Type Morse Code" aria-label="Morse code input — dots and dashes" aria-describedby="morseLive"></textarea>
-          <button class="copy-btn copy-inside" data-copy="morseBox" aria-label="Copy Morse" title="Copy Morse"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 8.5V3.2A1.2 1.2 0 0 1 4.2 2h5.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Copy</button>
-          <button class="sound-btn sound-inside" id="morseSoundBtn" aria-label="Toggle morse sound" aria-pressed="false" title="Morse beep on">
-            <svg class="sound-icn" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path class="spk-body" d="M3 9h4l5-4v12l-5-4H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-              <path class="wave w1" d="M14.5 9a3.5 3.5 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <path class="wave w2" d="M16.8 7a6 6 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
-              <path class="mute-slash" d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0"/>
-            </svg>
-            <span class="sound-label">Sound</span>
-          </button>
-        </div>
+      <span class="status-pill" id="statusPill">Off</span>
+      <div class="eye-indicator" id="eyeIndicator" aria-hidden="true">
+        <svg class="eye-icn eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3.5"/></svg>
+        <svg class="eye-icn eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.6A3.5 3.5 0 0 0 12 15.5a3.5 3.5 0 0 0 1.4-.3"/><path d="M9.9 5.2A11.9 11.9 0 0 1 12 5c7 0 11 7 11 7a17.3 17.3 0 0 1-3.6 4.7"/><path d="M14.8 14.8A11.9 11.9 0 0 1 12 17c-7 0-11-7-11-7a17.3 17.3 0 0 1 5.1-5.7"/></svg>
       </div>
+      <div class="calib-side" id="calibBar" hidden><div class="calib-side-fill" id="calibFill"></div></div>
+      <span class="calib-label" id="calibText" hidden>Calibrating — keep eyes open</span>
+    </div>
 
-      <div class="field">
+    <div class="cam-gap" aria-hidden="true"></div>
+    <button class="btn btn-accent btn-block" id="camToggle">Start Camera</button>
+    <p class="cam-hint">Press <kbd>C</kbd> · keep eyes open ~2s while the purple bar calibrates</p>
+  </section>
+
+  <section class="panel io" aria-label="Translator">
+    <div class="field">
+      <div class="field-head">
+        <label for="morseBox">Morse</label>
+        <span class="hint">space = letter · / = word</span>
+      </div>
+      <div class="ta-wrap">
+        <textarea id="morseBox" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"
+          placeholder=".- / -... / -.-." aria-label="Morse code input — dots and dashes" aria-describedby="morseLive"></textarea>
+        <button class="chip-btn copy-btn copy-inside" data-copy="morseBox" aria-label="Copy Morse" title="Copy Morse"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 8.5V3.2A1.2 1.2 0 0 1 4.2 2h5.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Copy</button>
+        <button class="chip-btn sound-btn sound-inside" id="morseSoundBtn" aria-label="Toggle morse sound" aria-pressed="false" title="Morse beep on">
+          <svg class="sound-icn" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path class="spk-body" d="M3 9h4l5-4v12l-5-4H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path class="wave w1" d="M14.5 9a3.5 3.5 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path class="wave w2" d="M16.8 7a6 6 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>
+            <path class="mute-slash" d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0"/>
+          </svg>
+          <span class="sound-label">Sound</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
         <label for="textBox">Translation</label>
-        <div class="textarea-wrap">
-          <textarea id="textBox" rows="4" spellcheck="false" autocomplete="off"
-            autocapitalize="off" placeholder="Type English here and get Morse instantly" aria-label="Translation — English text"></textarea>
-          <button class="copy-btn copy-inside" data-copy="textBox" aria-label="Copy Text" title="Copy Text"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 8.5V3.2A1.2 1.2 0 0 1 4.2 2h5.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Copy</button>
-          <button class="voice-btn voice-inside" id="voiceBtn" aria-label="Voice to Morse" title="Voice to Morse">
-            <svg class="mic-icn" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 10a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 21h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <span class="voice-label">Voice</span>
-          </button>
-        </div>
+        <span class="hint">type English → morse</span>
       </div>
-
-      <div class="actions">
-        <button class="btn btn-reset" id="resetBtn" aria-label="Clear all">Reset</button>
-        <button class="btn" id="tableBtn" aria-expanded="false" aria-controls="tableWrap">Show Translation Table</button>
+      <div class="ta-wrap">
+        <textarea id="textBox" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off"
+          placeholder="Type English here" aria-label="Translation — English text"></textarea>
+        <button class="chip-btn copy-btn copy-inside" data-copy="textBox" aria-label="Copy Text" title="Copy Text"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 8.5V3.2A1.2 1.2 0 0 1 4.2 2h5.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Copy</button>
+        <button class="chip-btn voice-btn voice-inside" id="voiceBtn" aria-label="Voice to Morse" title="Voice to Morse">
+          <svg class="mic-icn" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 10a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 21h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="voice-label">Voice</span>
+        </button>
       </div>
-    </section>
-
-    <section class="box table-wrap" id="tableWrap" hidden aria-label="Morse translation table">
-      <h2>Morse Translation Table</h2>
-      <div class="table-columns">
-        <div class="table-col" data-col>
-          <button class="table-toggle" aria-expanded="true" aria-controls="morseGrid"><span>Letters</span><svg class="toggle-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <div class="morse-grid" id="morseGrid"></div>
-        </div>
-        <div class="table-col" data-col>
-          <button class="table-toggle" aria-expanded="true" aria-controls="morseGridDigits"><span>Numbers</span><svg class="toggle-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <div class="morse-grid" id="morseGridDigits"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <dialog id="aboutModal" class="modal" aria-labelledby="aboutTitle">
-    <div class="modal-head">
-      <h2 id="aboutTitle">About EYEM</h2>
-      <button class="icon-btn" id="aboutClose" aria-label="Close">&times;</button>
     </div>
-    <div class="modal-body">
+
+    <div class="actions">
+      <button class="btn" id="resetBtn" aria-label="Clear all">Reset</button>
+      <button class="btn" id="tableBtn" aria-expanded="false" aria-controls="tableWrap">Translation table</button>
+    </div>
+  </section>
+
+  <section class="panel table-wrap" id="tableWrap" hidden aria-label="Morse translation table">
+    <h2>Morse translation table</h2>
+    <div class="table-columns">
+      <div class="table-col" data-col>
+        <div class="table-label">Letters</div>
+        <div class="morse-grid" id="morseGrid"></div>
+      </div>
+      <div class="table-col" data-col>
+        <div class="table-label">Numbers</div>
+        <div class="morse-grid" id="morseGridDigits"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<p class="foot">Everything runs in your browser — no video, audio or keystroke ever leaves your device.</p>
+
+<dialog id="aboutModal" class="modal" aria-labelledby="aboutTitle">
+  <div class="modal-head">
+    <h2 id="aboutTitle">About EYEM</h2>
+    <button class="icon-btn" id="aboutClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="modal-body">
       <p><strong>EYEM</strong> turns your eye blinks, typed text, or voice into Morse code — live, in your browser. No install, no data leaves your device.</p>
 
       <h3>How it works</h3>
@@ -128,7 +147,7 @@
         <li>In the <strong>Translation</strong> box, simply type English and the matching Morse appears instantly.</li>
         <li>Inside each box at the bottom-left there is a <strong>Copy</strong> button (pill with copy icon) to copy the whole box — bottom padding keeps text clear. Inside Morse box at bottom-right there is a <strong>Sound</strong> button (custom speaker icon with waves → slash when muted) to toggle morse beeps. Inside Translation box at bottom-right there is a <strong>Voice</strong> button (mic icon) — tap or press <code>M</code>, speak, and it auto-fills Translation + Morse. Uses Web Speech API (Chrome/Edge, HTTPS/localhost, respects camera lock and shows “Listening” pulse in red).</li>
         <li><strong>Keyboard shortcuts</strong> (ignored while typing English, Esc closes About): <code>C</code> = toggle Camera, <code>M</code> = toggle Mic, <code>F</code> = delete last Morse symbol, <code>R</code> = Reset/Clear (only while camera is on).</li>
-        <li>All buttons play a light click sound (900→600Hz pop) on press — morse beeps are separate and mute-able.</li>
+        <li>Morse beeps are the only sound in the app — toggle them with the Sound button inside the Morse box. Buttons stay silent.</li>
       </ul>
 
       <h3>Tips &amp; Troubleshooting</h3>
@@ -147,8 +166,8 @@
         <li>Live automatic Morse-to-text translation + bidirectional typing (Morse ↔ English)</li>
         <li>Voice to Morse: mic button inside Translation box (bottom-right), red listening pulse, auto-fills both boxes — also via <code>M</code> shortcut</li>
         <li>Morse audio feedback: dot 80ms / dash 240ms at 700Hz sine, with Sound toggle inside Morse box (bottom-right, custom speaker/waves icon, persists via localStorage, respects prefers-reduced-motion)</li>
-        <li>Copy buttons inside both boxes (bottom-left, pill, toast “Copied!”) + light click sound on every button (Web Audio, no files)</li>
-        <li>Compact, collapsible Translation Table: Letters / Numbers / Punctuation each have a ▼ arrow to collapse/expand; smaller cells (0.76rem) for denser view</li>
+        <li>Copy buttons inside both boxes (bottom-left, pill, toast “Copied!”) — silent, no click sound</li>
+        <li>Compact Translation Table — Letters / Numbers / Punctuation in flat cells (0.76rem), always open, no collapse arrows</li>
         <li>Keyboard shortcuts: <code>C</code> Camera, <code>M</code> Mic, <code>F</code> delete last, <code>R</code> reset (camera-only) — smart typing detection so you can still type c/m/f normally</li>
         <li>Accessibility: higher contrast muted #a99ac0, aria-labels on both textareas, aria-live polite live region for morse changes, focus trap + Esc + return-focus in About modal, body scroll lock</li>
         <li>100% client-side processing — no video or voice ever leaves your device (MediaPipe in-browser, Speech API browser-native)</li>    
@@ -174,26 +193,24 @@
         <a href="https://github.com/tk-2f" target="_blank" rel="noopener">GitHub</a>
       </p>
     </div>
-  </dialog>
+</dialog>
 
-  <button class="btn about-fab" id="aboutBtn">About EYEM</button>
-
-  <div id="quickStart" class="quick-start" role="status" aria-live="polite" hidden>
-    <button class="quick-close" id="quickClose" aria-label="Close">×</button>
-    <strong class="quick-title"> Quick Start </strong>
-    <ol>
+<div id="quickStart" class="quick-start" role="status" aria-live="polite" hidden>
+  <button class="quick-close" id="quickClose" aria-label="Close">&times;</button>
+  <strong class="quick-title">Quick start</strong>
+  <ol>
       <li>Press <code>C</code> → <strong>Start Camera</strong> → allow permission</li>
       <li>Keep eyes open 2–3s (purple bar)</li>
       <li>Blink = <strong>.</strong> <span style="margin:0 7px;opacity:0.6">·</span> Hold ~1s = <strong>—</strong> <span style="margin:0 7px;opacity:0.6">·</span> Double = new letter <span style="margin:0 7px;opacity:0.6">·</span> Triple = new word (<code>/</code>)</li>
       <li>No camera? Type or press <code>M</code> to speak</li>
     </ol>
-  </div>
+</div>
 
-  <div id="toast" role="status" aria-live="assertive"></div>
-  <div id="morseLive" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+<div id="toast" role="status" aria-live="assertive"></div>
+<div id="morseLive" aria-live="polite" aria-atomic="true" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)"></div>
 
-  <script src="js/morse.js?v=52" defer></script>
-  <script src="js/blink.js?v=52" defer></script>
-  <script src="js/app.js?v=52" defer></script>
+<script src="js/morse.js?v=55" defer></script>
+<script src="js/blink.js?v=55" defer></script>
+<script src="js/app.js?v=55" defer></script>
 </body>
 </html>
