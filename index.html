@@ -6,7 +6,9 @@
 <meta name="description" content="EYEM translates eye blinks into Morse code and text, in real time, fully in your browser.">
 <title>EYEM — Eye-Blink Morse Translator</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-<link rel="stylesheet" href="css/style.css?v=55">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=56">
 </head>
 <body>
 
@@ -33,6 +35,10 @@
       <div class="cam-placeholder" id="camPlaceholder">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3.5"/></svg>
         <span>Camera is off</span>
+        <div class="warm-note" id="warmNote" hidden>
+          <span id="warmText">Loading eye tracking 0%</span>
+          <span class="warm-bar"><i id="warmFill"></i></span>
+        </div>
       </div>
       <span class="status-pill" id="statusPill">Off</span>
       <div class="eye-indicator" id="eyeIndicator" aria-hidden="true">
@@ -156,11 +162,13 @@
         <li><strong>Camera won't start?</strong> Use Chrome/Edge, allow permission, and open via <code>https://</code> or <code>localhost</code> (not <code>file://</code>)</li>
         <li><strong>Voice not working?</strong> Chrome/Edge only, HTTPS required, camera must be off — check mic permission</li>
         <li><strong>No face / jitter?</strong> Wait for calibration to finish (purple bar disappears after 1s), then blink normally</li>
+        <li><strong>First visit is the slow one</strong> — the tracking engine (wasm + model, ~13 MB) downloads once. The page starts that download as soon as it opens and shows a percentage under the camera; after it finishes, Start Camera takes under a second, and later visits come straight from the browser cache</li>
       </ul>
 
       <h3>Features</h3>
       <ul>
         <li>Real-time blink-to-Morse with auto-calibration, 5-frame EAR smoothing, side eye-status icon (no canvas overlay)</li>
+        <li>Engine pre-warm: the wasm and model fetch in the background while the page is read, with real percentage progress, so the first click after that is instant</li>
         <li>Vertical purple calibration bar on the side (site colors #7c3aed → #5b21b6) — disappears 1s after done, with “Calibrating %” label</li>
         <li>Full Morse alphabet: A–Z, 0–9, and punctuation (. , ? ! / ( ) &amp; : ; = + - _ " $ @ ')</li>
         <li>Live automatic Morse-to-text translation + bidirectional typing (Morse ↔ English)</li>
@@ -209,8 +217,8 @@
 <div id="toast" role="status" aria-live="assertive"></div>
 <div id="morseLive" aria-live="polite" aria-atomic="true" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)"></div>
 
-<script src="js/morse.js?v=55" defer></script>
-<script src="js/blink.js?v=55" defer></script>
-<script src="js/app.js?v=55" defer></script>
+<script src="js/morse.js?v=56" defer></script>
+<script src="js/blink.js?v=56" defer></script>
+<script src="js/app.js?v=56" defer></script>
 </body>
 </html>

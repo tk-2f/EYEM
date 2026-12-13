@@ -562,5 +562,38 @@
     // show after 5s
     setTimeout(showQS, 5000);
   })();
+
+  // Warm the tracking engine during idle so the first click is not a 13 MB
+  // download. Skipped when the connection is metered or very slow.
+  const warmNote = document.getElementById("warmNote");
+  const warmText = document.getElementById("warmText");
+  const warmFill = document.getElementById("warmFill");
+  function paintWarm(p) {
+    if (!warmNote) return;
+    const pct = Math.max(0, Math.min(100, Math.round((p || 0) * 100)));
+    warmNote.hidden = false;
+    if (warmText) warmText.textContent = pct >= 100 ? "Eye tracking ready" : "Loading eye tracking " + pct + "%";
+    if (warmFill) warmFill.style.width = pct + "%";
+  }
+  function hideWarm(delay) {
+    if (!warmNote) return;
+    setTimeout(() => { warmNote.hidden = true; }, delay || 0);
+  }
+  function warmEngine() {
+    if (cameraOn) return;
+    if (!engine) engine = new BlinkEngine(video, overlay);
+    paintWarm(0);
+    engine.preload(paintWarm)
+      .then(() => engine.ensureModel())
+      .then(() => { paintWarm(1); hideWarm(1100); })
+      .catch(() => hideWarm(0));
+  }
+  const conn = navigator.connection || {};
+  const metered = conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || "");
+  if (!metered) {
+    if ("requestIdleCallback" in window) requestIdleCallback(warmEngine, { timeout: 1200 });
+    else setTimeout(warmEngine, 600);
+  }
+
   setMorse("");
 })();

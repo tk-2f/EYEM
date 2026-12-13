@@ -1,3 +1,7 @@
+const EYEM_CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const EYEM_WASM_URL = EYEM_CDN + "/wasm/vision_wasm_internal.wasm";
+const EYEM_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
 class BlinkEngine {
   constructor(video, overlayCanvas) {
     this.video = video;
@@ -15,6 +19,10 @@ class BlinkEngine {
     this.ear = 0;
     this.earHistory = [];
     this.earSmoothing = 5;
+    this.modelProgress = 0;
+    this._preloadPromise = null;
+    this._modelPromise = null;
+    this._modelBlobUrl = null;
     // calibrated thresholds (overwritten after calibration)
     this.CLOSED_THRESHOLD = 0.21;
     this.OPEN_THRESHOLD = 0.26;
@@ -66,9 +74,76 @@ class BlinkEngine {
     this.rafId = requestAnimationFrame(this._loop);
   }
 
-  async ensureModel() {
-    if (this.landmarker) return;
-    const baseUrl = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+  // Download the engine (wasm + model, ~13 MB) once, before the user asks for the
+  // camera. The wasm lands in the HTTP cache that MediaPipe then reuses, and the
+  // model is handed over as a blob, so a click after this resolves is instant.
+  preload(onProgress) {
+    if (this._preloadPromise) return this._preloadPromise;
+    const report = (p) => {
+      this.modelProgress = p;
+      if (typeof onProgress === "function") onProgress(p);
+    };
+    this._preloadPromise = (async () => {
+      const urls = [EYEM_WASM_URL, EYEM_MODEL_URL];
+      const parts = [];
+      let total = 0;
+      let done = 0;
+      for (const url of urls) {
+        const res = await fetch(url, { mode: "cors", credentials: "omit" });
+        if (!res.ok) throw new Error("Engine download failed (" + res.status + ")");
+        const len = Number(res.headers.get("content-length")) || 0;
+        total += len;
+        if (res.body && res.body.getReader) {
+          const reader = res.body.getReader();
+          const chunks = [];
+          let got = 0;
+          for (;;) {
+            const step = await reader.read();
+            if (step.done) break;
+            chunks.push(step.value);
+            got += step.value.length;
+            report(total ? Math.min(0.98, (done + got) / total) : 0.5);
+          }
+          done += got;
+          parts.push({ chunks, type: res.headers.get("content-type") || "application/octet-stream" });
+        } else {
+          const buf = new Uint8Array(await res.arrayBuffer());
+          done += buf.length;
+          parts.push({ chunks: [buf], type: "application/octet-stream" });
+          report(total ? Math.min(0.98, done / total) : 0.5);
+        }
+      }
+      const model = parts[1];
+      if (model && model.chunks.length) {
+        this._modelBlobUrl = URL.createObjectURL(new Blob(model.chunks, { type: "application/octet-stream" }));
+      }
+      // 100% stays reserved for "landmarker built", which happens after this
+      report(0.99);
+      return true;
+    })().catch((err) => {
+      this._preloadPromise = null; // start() falls back to a plain download
+      throw err;
+    });
+    return this._preloadPromise;
+  }
+
+  ensureModel() {
+    if (this.landmarker) return Promise.resolve();
+    if (this._modelPromise) return this._modelPromise;
+    this._modelPromise = (async () => {
+      if (this._preloadPromise) {
+        try { await this._preloadPromise; } catch (_e) { /* fall through to a direct download */ }
+      }
+      await this.createLandmarker();
+    })().catch((err) => {
+      this._modelPromise = null;
+      throw err;
+    });
+    return this._modelPromise;
+  }
+
+  async createLandmarker() {
+    const baseUrl = EYEM_CDN;
     let vision;
     try {
       vision = await import(baseUrl);
@@ -83,8 +158,8 @@ class BlinkEngine {
     }
     const options = (delegate) => ({
       baseOptions: {
-        modelAssetPath:
-          "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+        // the prefetched blob avoids a second trip for the 3.8 MB model
+        modelAssetPath: this._modelBlobUrl || EYEM_MODEL_URL,
         delegate: delegate
       },
       runningMode: "VIDEO",
@@ -295,8 +370,9 @@ class BlinkEngine {
     }
     if (this.landmarker) {
       try { this.landmarker.close(); } catch (_e) {}
-      // keep instance for faster restart but closed, so null it to allow re-create
+      // the model blob stays cached, so a restart rebuilds the landmarker instantly
       this.landmarker = null;
+      this._modelPromise = null;
     }
     this.video.srcObject = null;
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);

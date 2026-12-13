@@ -121,6 +121,11 @@ kbd{
   background:var(--surface-2);
 }
 .cam-placeholder svg{width:26px;height:26px;opacity:.55}
+/* first-run download of the tracking engine, shown before the camera opens */
+.warm-note{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:2px;font-size:.72rem;color:var(--muted)}
+.warm-note[hidden]{display:none}
+.warm-bar{display:block;width:150px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.warm-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s linear}
 body.camera-live .cam-placeholder{display:none}
 body.camera-live .viewport{border-color:var(--accent)}
 

@@ -59,6 +59,7 @@
 - **Compact layout** — 60px top bar instead of a hero block; the camera panel matches the translator panel height, and the action row lines up with the Reset / table buttons
 - **Accessible contrast** — body text `#eceaf3` (15.7:1), muted `#9a92ad` (6.3:1), placeholders 5.0:1
 - **Keyboard shortcuts** — `C` Camera, `M` Mic, `F` delete last symbol, `R` reset (all ignored while typing)
+- **Fast second start** — the page pre-warms the tracker while you read it: the wasm (9.4 MB) and model (3.8 MB) download once in the background with a real percentage bar, the model is handed to MediaPipe from memory, and `Start Camera` then takes **0.6 s** instead of 11 s; metered and 2G connections skip the pre-warm
 - **100% client-side** — MediaPipe runs in-browser, no backend, no data upload
 
 ---
@@ -93,7 +94,7 @@ Example: `.... . .-.. .-.. --- / ..-. .-. .. . -. -..` → `HELLO FRIEND`
 
 ### 🛠️ Tech
 
-- **Frontend** — Vanilla HTML/CSS/JS, no build step, versioned cache-bust (`?v=55`)
+- **Frontend** — Vanilla HTML/CSS/JS, no build step, versioned cache-bust (`?v=56`)
 - **Vision** — `@mediapipe/tasks-vision@0.10.14` + WASM (`face_landmarker.task` from `storage.googleapis.com`)
 - **Audio** — Web Audio API for the Morse beep only (no UI click sounds), Web Speech API with `en-US` recognition so Latin Morse always encodes
 - **Perf & A11y** — 5-frame EAR average, GPU→CPU fallback, `aria-live="polite"` Morse feed, focus trap + Esc in About modal, `prefers-reduced-motion` guard
